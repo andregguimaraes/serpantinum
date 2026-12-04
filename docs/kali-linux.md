@@ -18,6 +18,13 @@ failure observed on the Kali 2026.3 x86-64 image. Rendering may be slower and
 the workaround does not apply to Sway started outside that login flow. Existing
 file contents are preserved, and uninstall removes the managed block.
 
+SDDM is optional. On Kali the installer installs it without an unattended
+package dialog, retains LightDM, and selects SDDM for the next boot. On
+VirtualBox its Sway session loads the same software-rendering workaround.
+To return to LightDM, run `sudo dpkg-reconfigure lightdm`, select `lightdm`,
+and reboot. SDDM's X11 greeter and the Sway login were tested on the 2026.3
+VirtualBox x86-64 image; other environments may behave differently.
+
 Kali's package archive supplies Quickshell, Sway and most dependencies. The
 installer downloads fixed releases of Matugen, Satty and adw-gtk3 and checks
 SHA-256 before unpacking. The Kali path uses wf-recorder by default when

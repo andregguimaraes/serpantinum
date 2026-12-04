@@ -106,6 +106,7 @@ uninstall_remove_files() {
         sudo rm -f /etc/pam.d/serpantinum || true
 
         sudo rm -f /etc/sddm.conf.d/10-material-you.conf || true
+        sudo rm -f /etc/sddm.conf.d/zz-serpantinum-kali.conf /usr/local/libexec/serpantinum-sddm-wayland-session || true
         mapfile -t sddm_backups < <(compgen -G "/etc/sddm.conf.backup.*" | sort)
         if [ ${#sddm_backups[@]} -gt 0 ] && [ ! -e /etc/sddm.conf ]; then
             if sudo mv "${sddm_backups[0]}" /etc/sddm.conf; then

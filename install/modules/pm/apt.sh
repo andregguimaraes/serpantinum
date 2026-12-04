@@ -28,6 +28,16 @@ pm_supports_os() {
 }
 
 pm_prepare_repos() { sudo apt-get update; }
+pm_apt_install() {
+    local name
+    for name in "$@"; do
+        if [ "$name" = sddm ]; then
+            sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y "$@"
+            return $?
+        fi
+    done
+    sudo apt-get install -y "$@"
+}
 pm_bootstrap_helper() { :; }
 pm_full_upgrade() { :; }
 pm_resolve_name() { printf '%s\n' "${PM_PKG_MAP[$1]:-$1}"; }
@@ -92,7 +102,7 @@ pm_install_batch() {
             *) names+=("$(pm_resolve_name "$pkg")") ;;
         esac
     done
-    if [ ${#names[@]} -eq 0 ] || sudo apt-get install -y "${names[@]}"; then
+    if [ ${#names[@]} -eq 0 ] || pm_apt_install "${names[@]}"; then
         PM_BATCH_LEFT=("${rest[@]}")
     fi
 }
@@ -112,9 +122,37 @@ pm_install_pkg() {
             esac
             pm_install_release_binary satty "https://github.com/gabm/Satty/releases/download/v0.23.0/satty-${arch}-unknown-linux-gnu.tar.gz" "$digest" ;;
         adw-gtk-theme) pm_install_theme ;;
-        *) sudo apt-get install -y "$(pm_resolve_name "$pkg")" ;;
+        *) pm_apt_install "$(pm_resolve_name "$pkg")" ;;
     esac
 }
 pm_remove_pkg() { :; }
 pm_remove_conflicting_pkg() { :; }
 pm_upgrade_quickshell() { sudo apt-get install -y --only-upgrade quickshell; }
+
+pm_enable_display_manager() {
+    local dm="$1" init="$2" binary
+    [ "$dm" = sddm ] && [ "$init" = systemd ] || return 1
+    binary="$(command -v sddm)" || return 1
+    printf '%s\n' "$binary" | sudo tee /etc/X11/default-display-manager >/dev/null || return 1
+    sudo systemctl enable --force sddm.service
+}
+
+pm_configure_sddm_session() {
+    local os virt
+    os="$(os_release_get ID "$(os_release_path)")"
+    virt="$(systemd-detect-virt 2>/dev/null || true)"
+    [ "${os,,}" = kali ] && [ "$virt" = oracle ] || return 0
+    sudo install -d /usr/local/libexec /etc/sddm.conf.d || return 1
+    sudo tee /usr/local/libexec/serpantinum-sddm-wayland-session >/dev/null <<'EOF'
+#!/bin/sh
+case "$1" in
+    sway|/usr/bin/sway)
+        export XDG_SESSION_DESKTOP=sway
+        [ ! -r "$HOME/.xsessionrc" ] || . "$HOME/.xsessionrc"
+        ;;
+esac
+exec /usr/share/sddm/scripts/wayland-session "$@"
+EOF
+    sudo chmod 755 /usr/local/libexec/serpantinum-sddm-wayland-session || return 1
+    printf '[Theme]\nCurrent=material-you\nThemeDir=/usr/share/sddm/themes\n\n[Wayland]\nSessionCommand=/usr/local/libexec/serpantinum-sddm-wayland-session\n' | sudo tee /etc/sddm.conf.d/zz-serpantinum-kali.conf >/dev/null
+}

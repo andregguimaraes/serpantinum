@@ -438,11 +438,11 @@ EOF
     fi
 
     if declare -f pm_configure_sddm_session >/dev/null; then
-        pm_configure_sddm_session /etc/sddm.conf.d/10-material-you.conf
+        pm_configure_sddm_session /etc/sddm.conf.d/10-material-you.conf || return 1
     fi
 
     if declare -f pm_enable_display_manager >/dev/null; then
-        pm_enable_display_manager "sddm" "$init_sys"
+        pm_enable_display_manager "sddm" "$init_sys" || return 1
     elif declare -f enable_system_service >/dev/null; then
         enable_system_service "sddm" "$init_sys"
     else

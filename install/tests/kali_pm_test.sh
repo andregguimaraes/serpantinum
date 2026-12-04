@@ -30,4 +30,9 @@ chmod +x "$HOME/.local/bin/satty"
 pm_is_installed satty
 mkdir -p "$HOME/.local/share/themes/adw-gtk3"
 pm_is_installed adw-gtk-theme
+sudo() { printf '%s\n' "$*" > "$TMP/sudo-args"; }
+pm_apt_install sddm qt6-svg-plugins
+[ "$(cat "$TMP/sudo-args")" = 'env DEBIAN_FRONTEND=noninteractive apt-get install -y sddm qt6-svg-plugins' ]
+pm_apt_install kitty
+[ "$(cat "$TMP/sudo-args")" = 'apt-get install -y kitty' ]
 printf 'Kali package manager tests passed\n'
