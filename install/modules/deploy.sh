@@ -543,6 +543,65 @@ ensure_bin_symlink() {
     fi
 }
 
+configure_kali_virtualbox_sway() {
+    local comp selected=false os
+    for comp in "$@"; do [ "$comp" = sway ] && selected=true; done
+    [ "$selected" = true ] || return 0
+    os="$(os_release_get ID "$(os_release_path)")"
+    [ "${os,,}" = kali ] || return 0
+    [ "$(systemd-detect-virt 2>/dev/null || true)" = oracle ] || return 0
+    edit_kali_virtualbox_sway install
+}
+
+edit_kali_virtualbox_sway() {
+    python3 - "$HOME/.xsessionrc" "$1" <<'PY'
+import os
+import pathlib
+import stat
+import sys
+import tempfile
+
+path = pathlib.Path(sys.argv[1])
+action = sys.argv[2]
+start = '# BEGIN serpantinum-kali-virtualbox-sway'
+end = '# END serpantinum-kali-virtualbox-sway'
+block = '''# BEGIN serpantinum-kali-virtualbox-sway
+if [ "${XDG_SESSION_DESKTOP:-}" = sway ]; then
+    export WLR_RENDERER=pixman
+    export QT_QUICK_BACKEND=software
+fi
+# END serpantinum-kali-virtualbox-sway
+'''
+if path.is_symlink() or (path.exists() and not path.is_file()):
+    raise SystemExit('Refusing to modify non-regular ~/.xsessionrc')
+old = path.read_text(encoding='utf-8') if path.exists() else ''
+if old.count(start) != old.count(end) or old.count(start) > 1:
+    raise SystemExit('Invalid Serpantinum block in ~/.xsessionrc')
+if start in old:
+    before, rest = old.split(start, 1)
+    _, after = rest.split(end, 1)
+    if after.startswith('\n'):
+        after = after[1:]
+    new = before + (block if action == 'install' else '') + after
+elif action == 'install':
+    new = old + ('\n' if old and not old.endswith('\n') else '') + block
+else:
+    new = old
+if new == old:
+    sys.exit(0)
+mode = stat.S_IMODE(path.stat().st_mode) if path.exists() else 0o600
+fd, temporary = tempfile.mkstemp(prefix='.xsessionrc.', dir=path.parent)
+try:
+    with os.fdopen(fd, 'w', encoding='utf-8') as out:
+        out.write(new)
+    os.chmod(temporary, mode)
+    os.replace(temporary, path)
+finally:
+    if os.path.exists(temporary):
+        os.unlink(temporary)
+PY
+}
+
 deploy_package() {
     local REPO_ROOT="$1"
     local OLD_COMMIT="$2"
@@ -551,6 +610,11 @@ deploy_package() {
     local INSTALL_STATE="$5"
     shift 5
     local COMPOSITORS=("$@")
+
+    if ! configure_kali_virtualbox_sway "${COMPOSITORS[@]}"; then
+        echo '[ FAILED ] Unable to configure the Kali VirtualBox Sway session.' >&2
+        FAILED_PKGS+=("kali-virtualbox-sway")
+    fi
 
     local TARGET_BASE="${XDG_DATA_HOME:-$HOME/.local/share}/serpantinum"
     local CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"

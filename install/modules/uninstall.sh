@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 
+if ! declare -F edit_kali_virtualbox_sway >/dev/null; then
+    source "$(dirname "${BASH_SOURCE[0]}")/deploy.sh"
+fi
+
 uninstall_remove_owned_link() {
     local link="$1"
     local base="$2"
@@ -119,6 +123,10 @@ uninstall_remove_files() {
     fi
 
     remove_settings_desktop_entry
+
+    if ! edit_kali_virtualbox_sway remove; then
+        echo '[ WARN ] Could not remove the Serpantinum block from ~/.xsessionrc.' >&2
+    fi
 
     rm -rf "$target_base" "$HOME/.local/share/serpantinum" \
         "$HOME/.config/serpantinum" "$config_home/serpantinum" \
