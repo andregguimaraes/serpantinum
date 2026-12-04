@@ -61,6 +61,12 @@ REQUIRED_PKGS=(
     "qt6ct" "adwaita-icon-theme" "gpu-screen-recorder" "wf-recorder" "adw-gtk-theme"
 )
 
+# Kali does not currently package gpu-screen-recorder; wf-recorder is provided
+# as the supported recording backend instead.
+if [ "${PM_NAME:-}" = apt ]; then
+    REQUIRED_PKGS=("${REQUIRED_PKGS[@]/gpu-screen-recorder}")
+fi
+
 FAILED_PKGS=()
 
 suppress_tty_sleep() {
@@ -80,6 +86,11 @@ check_supported_os() {
         local DETECTED_OS detected_os_lower
         DETECTED_OS="$(os_release_get ID "$os_release")"
         detected_os_lower="${DETECTED_OS,,}"
+
+        if [ "$detected_os_lower" = kali ] && [ "$(uname -m)" != x86_64 ]; then
+            echo "Experimental Kali support currently requires x86_64 (amd64): Matugen has no compatible prebuilt release." >&2
+            exit 1
+        fi
 
         for os in "${SUPPORTED_DISTROS[@]}"; do
             if [ "$detected_os_lower" = "$os" ]; then
@@ -244,6 +255,11 @@ install_dependencies() {
     for comp in "${compositors[@]}"; do
         target_list+=("$(compositor_package_name "$comp")")
     done
+    if [ "${PM_NAME:-}" = apt ]; then
+        local filtered=() item
+        for item in "${target_list[@]}"; do [ -n "$item" ] && filtered+=("$item"); done
+        target_list=("${filtered[@]}")
+    fi
 
     if [ "$OPT_SDDM" = true ]; then
         local sddm_pkgs=()

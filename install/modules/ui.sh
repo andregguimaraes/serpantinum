@@ -25,6 +25,7 @@ DO_UNINSTALL=false
 TUI_HANDLED=false
 
 OPT_SDDM=true
+[ "${PM_NAME:-}" = apt ] && OPT_SDDM=false
 REPLACE_DM=false
 SDDM_WAYLAND="$PM_SDDM_WAYLAND_DEFAULT"
 
