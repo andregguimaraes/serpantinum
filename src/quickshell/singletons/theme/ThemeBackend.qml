@@ -71,6 +71,33 @@ Item {
     property var _colorQueue: []
     property int colorsPerFrame: 3
 
+    function swayColor(color) {
+        function part(value) {
+            return Math.round(Math.max(0, Math.min(1, value)) * 255).toString(16).padStart(2, "0");
+        }
+        return "#" + part(color.r) + part(color.g) + part(color.b);
+    }
+
+    function syncSwayBorders() {
+        if (!Quickshell.env("SWAYSOCK")) return;
+        const active = root.swayColor(root.blue);
+        const surface = root.swayColor(root.surface0);
+        const background = root.swayColor(root.base);
+        const text = root.swayColor(root._text);
+        const subdued = root.swayColor(root._subtext0);
+        const command = "client.focused " + active + " " + surface + " " + text + " " + active + " " + active
+            + "; client.focused_inactive " + surface + " " + background + " " + subdued + " " + surface + " " + surface
+            + "; client.unfocused " + surface + " " + background + " " + subdued + " " + surface + " " + surface;
+        Quickshell.execDetached(["swaymsg", command]);
+    }
+
+    Timer {
+        id: swayBorderTimer
+        interval: 150
+        repeat: false
+        onTriggered: root.syncSwayBorders()
+    }
+
     property var availableFontPaths: ({})
     property var bundledNames: []
     property string activeFontPath: ""
@@ -318,6 +345,8 @@ Item {
         root._colorQueue = queue;
         if (queue.length > 0) {
             colorStepTimer.restart();
+        } else {
+            swayBorderTimer.restart();
         }
     }
 
@@ -334,7 +363,10 @@ Item {
         id: colorStepTimer
         onTriggered: {
             root._flushColorQueue();
-            if (root._colorQueue.length === 0) stop();
+            if (root._colorQueue.length === 0) {
+                stop();
+                swayBorderTimer.restart();
+            }
         }
     }
 
@@ -384,6 +416,7 @@ Item {
     }
 
     Component.onCompleted: {
+        swayBorderTimer.restart();
         root._readInProgress = true;
         root.updateColors();
         root.updateActiveFontLoader();

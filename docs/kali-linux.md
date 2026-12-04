@@ -11,9 +11,10 @@ out and choose **Sway** at the login screen. The installer backs up an existing
 Sway configuration before deploying its own. Its Sway configuration uses a US
 keyboard layout by default; change `~/.config/sway/configDir/input` if needed.
 
-New Sway installs open regular application windows floating without Sway title
-bars or borders. Hold Super and drag with the left mouse button to move, or
-with the right mouse button to resize. Super+Q closes the focused window and
+New Sway installs open regular application windows floating with borders and
+title bars colored from the active Serpantinum theme. Drag the title bar to
+move or the border to resize; Super plus mouse buttons can also move and resize.
+Super+Q closes the focused window and
 Super+Shift+F switches between floating and tiled layouts. Some applications
 draw their own window decorations.
 

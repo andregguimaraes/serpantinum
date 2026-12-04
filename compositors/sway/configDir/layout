@@ -1,7 +1,7 @@
 gaps inner 4
 gaps outer 0
-default_border none
-default_floating_border none
+default_border normal 4
+default_floating_border normal 4
 floating_modifier $mod
 for_window [app_id=".*"] floating enable
 for_window [class=".*"] floating enable
