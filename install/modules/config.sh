@@ -35,6 +35,11 @@ init_serpantinum_config() {
                 . * (if ($wp | length > 0) then {wallpaperDir: $wp} else {} end)
                   * {general: {language: $lang}}
             ' "$template_json" 2>/dev/null)
+            # Upstream releases do not contain the experimental Kali backend.
+            # Do not silently replace this fork on a fresh installation.
+            if [ "${PM_NAME:-}" = apt ] && [ -n "$initial_json" ]; then
+                initial_json="$(jq '.general.autoUpdate = false' <<< "$initial_json")"
+            fi
             if [ -n "$initial_json" ]; then
                 echo "$initial_json" > "$CONFIG_FILE"
             else

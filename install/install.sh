@@ -72,7 +72,10 @@ if [[ -z "$PROJECT_ROOT" || ! -f "$PROJECT_ROOT/install/modules/deps.sh" || ! -d
             done < "$_os_release"
         fi
         OS_IDS=" ${_os_id,,} ${_os_like,,} "
-        if [[ "$OS_IDS" == *" fedora "* ]] && command -v dnf &>/dev/null; then
+        if [[ "$OS_IDS" == *" kali "* ]] && command -v apt-get &>/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y git
+        elif [[ "$OS_IDS" == *" fedora "* ]] && command -v dnf &>/dev/null; then
             sudo dnf install -y git
         elif [[ "$OS_IDS" == *" void "* ]] && command -v xbps-install &>/dev/null; then
             sudo xbps-install -Suy xbps || true

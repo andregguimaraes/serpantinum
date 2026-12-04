@@ -21,6 +21,9 @@ MIC_VOL="1.0"
 MIC_MUTE="false"
 MIC_DEVICE=""
 VIDEO_BACKEND="gpu-screen-recorder"
+if ! command -v gpu-screen-recorder >/dev/null 2>&1 && command -v wf-recorder >/dev/null 2>&1; then
+    VIDEO_BACKEND="wf-recorder"
+fi
 TARGET_MON=""
 
 while [[ "$#" -gt 0 ]]; do
@@ -513,7 +516,7 @@ if [ "$SCAN_QR_MODE" = false ] && [ "$OCR_MODE" = false ] && [ "$RECORD_MODE" = 
     [ -f "$CACHE_FILE" ] && QS_CACHED_GEOM=$(cat "$CACHE_FILE") || QS_CACHED_GEOM=""
     [ -f "$VIDEO_CACHE_FILE" ] && QS_CACHED_VIDEO_GEOM=$(cat "$VIDEO_CACHE_FILE") || QS_CACHED_VIDEO_GEOM=""
     [ -f "$MODE_CACHE_FILE" ] && QS_CACHED_MODE=$(cat "$MODE_CACHE_FILE") || QS_CACHED_MODE="false"
-    [ -f "$BACKEND_CACHE_FILE" ] && QS_CACHED_BACKEND=$(cat "$BACKEND_CACHE_FILE") || QS_CACHED_BACKEND="gpu-screen-recorder"
+    [ -f "$BACKEND_CACHE_FILE" ] && QS_CACHED_BACKEND=$(cat "$BACKEND_CACHE_FILE") || QS_CACHED_BACKEND="$VIDEO_BACKEND"
 
     if [ "$EDIT_MODE" = true ]; then
         QS_CACHED_MODE="false"

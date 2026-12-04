@@ -24,6 +24,9 @@
 
 ## Installation
 
+> **Experimental:** Kali Linux Rolling on x86-64 with Sway is being tested.
+> See [the Kali notes](docs/kali-linux.md) for requirements and limitations.
+
 > [!TIP]
 > Full installation and configuration instructions live at **[serpantinum.dev](https://serpantinum.dev)**.
 
