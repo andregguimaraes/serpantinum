@@ -11,6 +11,13 @@ out and choose **Sway** at the login screen. The installer backs up an existing
 Sway configuration before deploying its own. Its Sway configuration uses a US
 keyboard layout by default; change `~/.config/sway/configDir/input` if needed.
 
+New Sway installs open regular application windows floating, with a title bar
+and borders. Drag the title bar to move a window or drag its border to resize
+it; Super+Q closes the focused window. Super+Shift+F switches a window between
+floating and tiled. Sway's title bars do not provide the XFCE window buttons.
+The bundled Kitty configuration also enables its window decorations, including
+when Kitty is used with other compositors.
+
 On Kali running in VirtualBox, selecting Sway adds a managed block to the
 user's `~/.xsessionrc`. For Sway sessions started through LightDM, this uses
 the pixman compositor and Qt software rendering to avoid the VirtualBox EGL
