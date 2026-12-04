@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import QtMultimedia
+import Quickshell
 import "../"
 import "../reusables"
 
@@ -90,7 +91,8 @@ Item {
 
     Item {
         anchors.fill: parent
-        layer.enabled: true
+        clip: Quickshell.env("QT_QUICK_BACKEND") === "software"
+        layer.enabled: Quickshell.env("QT_QUICK_BACKEND") !== "software"
         layer.effect: MultiEffect {
             maskEnabled: true
             maskSource: cardMask

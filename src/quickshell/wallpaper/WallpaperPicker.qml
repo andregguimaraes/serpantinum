@@ -2310,7 +2310,8 @@ HostedPanel {
 
                         Item {
                             anchors.fill: parent
-                            layer.enabled: true
+                            clip: Quickshell.env("QT_QUICK_BACKEND") === "software"
+                            layer.enabled: Quickshell.env("QT_QUICK_BACKEND") !== "software"
                             layer.effect: MultiEffect {
                                 maskEnabled: true
                                 maskSource: paperMask
