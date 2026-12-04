@@ -72,12 +72,20 @@ install_ski() {
         return 0
     fi
 
-    if [ -n "$sums_url" ] && curl -fsSL --connect-timeout 15 --retry 3 "$sums_url" -o "$work/SHA256SUMS"; then
-        if ! (cd "$work" && grep -F " ${archive##*/}" SHA256SUMS | sha256sum -c --quiet -); then
-            echo -e "\e[31m[ FAILED ]\e[0m $(t "installer.ski.checksum_failed")"
-            rm -rf "$work"
-            return 0
-        fi
+    local expected actual
+    if [ -z "$sums_url" ] || ! curl -fsSL --connect-timeout 15 --retry 3 "$sums_url" -o "$work/SHA256SUMS"; then
+        echo -e "\e[31m[ FAILED ]\e[0m $(t "installer.ski.checksum_failed") (SHA256SUMS unavailable)" >&2
+        FAILED_PKGS+=("ski")
+        rm -rf "$work"
+        return 1
+    fi
+    expected="$(awk -v name="${archive##*/}" '$2 == name || $2 == "*" name {print $1}' "$work/SHA256SUMS")"
+    actual="$(sha256sum -- "$archive" | cut -d' ' -f1)"
+    if [[ ! "$expected" =~ ^[[:xdigit:]]{64}$ ]] || [ "${expected,,}" != "${actual,,}" ]; then
+        echo -e "\e[31m[ FAILED ]\e[0m $(t "installer.ski.checksum_failed")" >&2
+        FAILED_PKGS+=("ski")
+        rm -rf "$work"
+        return 1
     fi
 
     mkdir -p "$work/stage"

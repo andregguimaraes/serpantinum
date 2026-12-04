@@ -144,8 +144,9 @@ class InteractionAndPreviewSafetyTests(unittest.TestCase):
 
         app.handle_main_key("DOWN")
         self.assertEqual(app.main_config_idx, 4)
-        app.handle_main_key("LEFT")
         self.assertFalse(app.state.enable_telemetry)
+        app.handle_main_key("LEFT")
+        self.assertTrue(app.state.enable_telemetry)
 
         app.handle_main_key("DOWN")
         self.assertEqual(app.main_focus_section, "actions")

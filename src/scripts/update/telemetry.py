@@ -17,7 +17,7 @@ def format_uuid(raw: str) -> str:
 
 def read_telemetry_config(paths: UpdatePaths) -> tuple[bool, str, str]:
     kv = read_state_kv(paths.version_state_file)
-    enabled = kv.get("ENABLE_TELEMETRY", "true").lower() != "false"
+    enabled = kv.get("ENABLE_TELEMETRY", "false").lower() == "true"
     raw_id = kv.get("TELEMETRY_ID", "").strip()
     tel_id = format_uuid(raw_id) if raw_id else str(uuid.uuid4())
     compositors = kv.get("SELECTED_COMPOSITORS", "").strip()

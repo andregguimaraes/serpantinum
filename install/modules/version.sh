@@ -42,12 +42,9 @@ get_telemetry_enabled() {
     if [ -f "$VERSION_FILE" ]; then
         local enabled
         enabled=$(awk -F= '/^ENABLE_TELEMETRY=/{gsub(/"/, "", $2); print $2}' "$VERSION_FILE")
-        if [ "$enabled" = "false" ]; then
-            echo "false"
-            return
-        fi
+        case "$enabled" in true|false) echo "$enabled"; return ;; esac
     fi
-    echo "true"
+    echo "false"
 }
 
 get_saved_preference() {

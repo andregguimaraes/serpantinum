@@ -449,6 +449,10 @@ Scope {
 
     IpcHandler {
         target: "lock"
+        function secure(): bool {
+            return rootLock.locked && rootLock.secure && root.connectedScreenCount > 0
+                && root.shownSurfaces >= root.connectedScreenCount;
+        }
         function activate(): void {
             root.lock();
         }

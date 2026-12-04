@@ -23,6 +23,15 @@ manifests do not include this fork's changes and can replace them. Do not use
 the upstream automatic or manual updater until a compatible release and update
 source exist. Existing user preferences are preserved.
 
+Telemetry is off by default for new installs and can be enabled in the
+installer. Existing explicit telemetry preferences are preserved. The
+installer refuses to install Ski when its release checksum is unavailable or
+does not match.
+
+When using Serpantinum's suspend command, suspend is cancelled if the
+compositor does not confirm a secure lock and visible lock surfaces. This
+check does not cover suspend requested by external desktop or system tools.
+
 Container testing does not exercise a real graphics driver, login manager,
 audio, lock screen, hardware, or a complete desktop. Test these in a disposable
 Kali VM before relying on the installation.

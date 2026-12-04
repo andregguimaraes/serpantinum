@@ -3,9 +3,13 @@
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LOCK_SCRIPT="$(cd "$SCRIPT_DIR/.." && pwd)/lock.sh"
 
-if [ -f "$LOCK_SCRIPT" ]; then
-    bash "$LOCK_SCRIPT" &
-    sleep 0.5
+if ! bash "$LOCK_SCRIPT" --static; then
+    message="Unable to confirm the screen is locked; suspend was cancelled."
+    echo "$message" >&2
+    if command -v notify-send &>/dev/null; then
+        notify-send -u critical "Serpantinum" "$message" || true
+    fi
+    exit 1
 fi
 
 if command -v systemctl &>/dev/null && [ -d /run/systemd/system ]; then
