@@ -28,6 +28,7 @@ ShellOverlayWindow {
     property bool applyAfterInstall: false
     property bool applying: false
     readonly property bool working: popup.busy || popup.applying
+    readonly property bool softwareRendering: Quickshell.env("QT_QUICK_BACKEND") === "software"
 
     function cancel() {
         if (popup.working) return;
@@ -125,7 +126,7 @@ ShellOverlayWindow {
         opacity: popup.reveal
         scale: 0.94 + 0.06 * popup.reveal
 
-        layer.enabled: true
+        layer.enabled: !popup.softwareRendering
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: Qt.rgba(0, 0, 0, 0.4)
@@ -158,7 +159,8 @@ ShellOverlayWindow {
 
             Item {
                 anchors.fill: parent
-                layer.enabled: true
+                clip: popup.softwareRendering
+                layer.enabled: !popup.softwareRendering
                 layer.effect: MultiEffect {
                     maskEnabled: true
                     maskSource: heroMask
@@ -327,13 +329,13 @@ ShellOverlayWindow {
                             sourceSize.height: 96
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
-                            visible: false
+                            visible: popup.softwareRendering && status === Image.Ready
                         }
 
                         MultiEffect {
                             anchors.fill: parent
                             source: avatarImage
-                            visible: avatarImage.status === Image.Ready
+                            visible: !popup.softwareRendering && avatarImage.status === Image.Ready
                             maskEnabled: true
                             maskSource: avatarMask
                             maskThresholdMin: 0.5
@@ -408,7 +410,7 @@ ShellOverlayWindow {
                 Layout.preferredHeight: popup.fileInfo ? Math.round(width * popup.fileInfo.snapshot.height / popup.fileInfo.snapshot.width) : Math.round(width * 10 / 16)
                 scale: 0.96 + 0.04 * popup.reveal
 
-                layer.enabled: true
+                layer.enabled: !popup.softwareRendering
                 layer.effect: MultiEffect {
                     shadowEnabled: true
                     shadowColor: Qt.rgba(0, 0, 0, 0.35)
@@ -427,7 +429,8 @@ ShellOverlayWindow {
                 Rectangle {
                     anchors.fill: parent
                     color: ThemeBackend.mantle
-                    layer.enabled: true
+                    clip: popup.softwareRendering
+                    layer.enabled: !popup.softwareRendering
                     layer.effect: MultiEffect {
                         maskEnabled: true
                         maskSource: previewMask
